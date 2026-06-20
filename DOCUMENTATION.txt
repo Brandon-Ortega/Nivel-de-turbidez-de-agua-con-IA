@@ -1,0 +1,87 @@
+DOCUMENTACIÓN - Nivel de turbidez de agua con IA
+
+Resumen
+-------
+Proyecto que combina entrenamiento (YOLO/Ultralytics) y una API de monitorización (FastAPI) para detectar niveles de turbidez en video.
+
+Componentes
+-----------
+- Entrenamiento:
+  - Ruta: Entrenamiento IA/main.py
+  - Usa: `TurbidityModelTrainer` (ver `Entrenamiento IA/src/trainer.py`).
+  - Flujo: descarga dataset (Roboflow), entrena modelo YOLO, guarda pesos en `runs/`.
+
+- Monitor / Inferencia:
+  - Ruta: turbidity_monitor/src/main.py
+  - Endpoints: `/` (web), `/video_feed` (MJPEG), `/api/turbidity` (JSON con `ntu` y `confidence`).
+  - Generación de frames: `turbidity_monitor/src/inference.py` (usa `ultralytics`, `opencv-python`).
+  - Persistencia: `turbidity_monitor/src/database.py` (MongoDB mediante `motor`).
+
+Dependencias
+------------
+Listado en `turbidity_monitor/requirements.txt`:
+- fastapi
+- uvicorn
+- ultralytics
+- opencv-python
+- pymongo
+- motor
+- python-dotenv
+
+Instalación rápida
+------------------
+1. Crear entorno virtual e instalar dependencias:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r turbidity_monitor\requirements.txt
+```
+
+2. Variables de entorno importantes:
+- Para entrenamiento (Entrenamiento IA): `ROBOFLOW_API_KEY`, `ROBOFLOW_WORKSPACE`, `ROBOFLOW_PROJECT`, `ROBOFLOW_VERSION`.
+- Para monitor: URI de MongoDB si quieres persistir lecturas.
+
+Ejecución
+---------
+- Entrenamiento:
+```powershell
+python "Entrenamiento IA\main.py"
+```
+- Monitor / Inferencia:
+```powershell
+cd turbidity_monitor
+uvicorn src.main:app --host 0.0.0.0 --port 8000
+```
+
+Notas operacionales
+-------------------
+- Ajusta `batch_size` y `imgsz` en el entrenamiento si tienes memoria limitada.
+- `generate_frames()` en `inference.py` produce triples `(frame_bytes, ntu, confidence)`; el servidor registra en BD cada ~2s.
+- Frontend simple en `turbidity_monitor/static/index.html` consulta `/api/turbidity` para mostrar valores actuales.
+
+Subir al repositorio remoto
+--------------------------
+El repositorio destino es: https://github.com/Brandon-Ortega/Nivel-de-turbidez-de-agua-con-IA.git
+
+Comandos sugeridos (ejecutar en la raíz del proyecto):
+
+```powershell
+cd "c:\Users\mmmmm\Documents\Nivel de turvides de agua con IA"
+# Inicializar (si no está inicializado)
+git init
+# Añadir remoto (si no existe)
+git remote add origin https://github.com/Brandon-Ortega/Nivel-de-turbidez-de-agua-con-IA.git
+# Añadir y commitear
+git add -A
+git commit -m "Add README and documentation"
+# Push a la rama main
+git branch -M main
+git push -u origin main
+```
+
+Si tu cuenta requiere autenticación, usa credenciales de GitHub o un token personal (PAT). Recomendado: configurar `gh` CLI o usar SSH keys.
+
+Contacto
+--------
+Para cambios adicionales o integrar CI/CD (GitHub Actions), dime y lo preparo.

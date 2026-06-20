@@ -1,0 +1,22 @@
+names:
+- Recipiente
+- Valor-0
+- valo-3
+- valor-1
+- valor-2
+- valor-4
+- valor-5
+- valor-6
+- valor-7
+- valor-8
+- valor-9
+nc: 11
+roboflow:
+  license: CC BY 4.0
+  project: my-first-project-nyfzw
+  url: https://universe.roboflow.com/brandons-workspace-qm8gk/my-first-project-nyfzw/dataset/1
+  version: 1
+  workspace: brandons-workspace-qm8gk
+test: ../test/images
+train: ../train/images
+val: ../valid/images
